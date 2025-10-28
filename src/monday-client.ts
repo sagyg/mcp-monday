@@ -24,7 +24,7 @@ export class MondayClient {
     const response = await request(this.apiUrl, {
       method: 'POST',
       headers: {
-        Authorization: this.token,
+        Authorization: `Bearer ${this.token}`,
         'Content-Type': 'application/json',
         'API-Version': '2023-10',
       },
@@ -61,17 +61,11 @@ export class MondayClient {
           id
           name
           slug
-          plan {
-            max_users
-            period
-            tier
-            version
-          }
-          users {
-            id
-            name
-            email
-          }
+        }
+        me {
+          id
+          name
+          email
         }
       }
     `;
@@ -172,38 +166,38 @@ export class MondayClient {
    * Get items from a board
    */
   async getBoardItems(boardId: string, limit = 50): Promise<unknown> {
-    const query = `
-      query GetBoardItems($boardId: [ID!]!, $limit: Int!) {
-        boards(ids: $boardId) {
+    // Get all items from all boards, then filter by board
+    const allItemsQuery = `
+      query {
+        items(limit: ${limit}) {
           id
           name
-          items(limit: $limit) {
+          state
+          board {
             id
             name
-            state
-            created_at
-            updated_at
-            creator {
-              id
-              name
-              email
-            }
-            group {
-              id
-              title
-            }
-            column_values {
-              id
-              title
-              text
-              value
-              type
-            }
+          }
+          group {
+            id
+            title
+          }
+          column_values {
+            id
+            text
+            value
+            type
           }
         }
       }
     `;
-    return this.query(query, { boardId: [boardId], limit });
+
+    const result = await this.query(allItemsQuery);
+    const items = (result as { items: Array<{ board: { id: string } }> }).items;
+
+    // Filter items by board ID
+    const boardItems = items.filter(item => item.board.id === boardId);
+
+    return { items: boardItems };
   }
 
   /**
@@ -334,12 +328,12 @@ export class MondayClient {
    * Search items
    */
   async searchItems(query: string, limit = 25): Promise<unknown> {
+    // Use the basic items search with complexity limit
     const searchQuery = `
-      query SearchItems($query: String!, $limit: Int!) {
-        search_items_by_column_values(query: $query, limit: $limit) {
+      query {
+        items(limit: 100) {
           id
           name
-          state
           board {
             id
             name
@@ -348,16 +342,28 @@ export class MondayClient {
             id
             title
           }
-          column_values {
-            id
-            title
-            text
-            value
-          }
         }
       }
     `;
-    return this.query(searchQuery, { query, limit });
+
+    try {
+      const result = await this.query(searchQuery);
+      const items = (result as { items?: Array<{ name?: string }> }).items || [];
+      const searchTerm = query.toLowerCase();
+
+      // Filter items by name
+      const matchingItems = items.filter(
+        item => item.name && item.name.toLowerCase().includes(searchTerm)
+      );
+
+      return {
+        items: matchingItems.slice(0, limit),
+        total_found: matchingItems.length,
+      };
+    } catch (error) {
+      // console.log(`Search error: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      return { items: [], total_found: 0 };
+    }
   }
 
   /**

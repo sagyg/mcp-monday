@@ -92,102 +92,6 @@ export const getBoardItemsTool: Tool = {
   },
 };
 
-// Item Tools
-export const createItemTool: Tool = {
-  name: 'create_item',
-  description: 'Create a new item in a board group',
-  inputSchema: {
-    type: 'object',
-    properties: {
-      boardId: {
-        type: 'string',
-        description: 'ID of the board to create the item in',
-      },
-      groupId: {
-        type: 'string',
-        description: 'ID of the group to create the item in',
-      },
-      itemName: {
-        type: 'string',
-        description: 'Name of the new item',
-      },
-      columnValues: {
-        type: 'object',
-        description: 'Optional column values to set on the new item',
-      },
-    },
-    required: ['boardId', 'groupId', 'itemName'],
-  },
-  handler: async (client: MondayClient, args: Record<string, unknown>) => {
-    if (typeof args['boardId'] !== 'string') {
-      throw new Error('boardId must be a string');
-    }
-    if (typeof args['groupId'] !== 'string') {
-      throw new Error('groupId must be a string');
-    }
-    if (typeof args['itemName'] !== 'string') {
-      throw new Error('itemName must be a string');
-    }
-
-    const columnValues = args['columnValues'] as Record<string, unknown> | undefined;
-    return await client.createItem(
-      args['boardId'],
-      args['groupId'],
-      args['itemName'],
-      columnValues
-    );
-  },
-};
-
-export const updateItemTool: Tool = {
-  name: 'update_item',
-  description: 'Update column values of an existing item',
-  inputSchema: {
-    type: 'object',
-    properties: {
-      itemId: {
-        type: 'string',
-        description: 'ID of the item to update',
-      },
-      columnValues: {
-        type: 'object',
-        description: 'Column values to update',
-      },
-    },
-    required: ['itemId', 'columnValues'],
-  },
-  handler: async (client: MondayClient, args: Record<string, unknown>) => {
-    if (typeof args['itemId'] !== 'string') {
-      throw new Error('itemId must be a string');
-    }
-    if (typeof args['columnValues'] !== 'object' || args['columnValues'] === null) {
-      throw new Error('columnValues must be an object');
-    }
-    return await client.updateItem(args['itemId'], args['columnValues'] as Record<string, unknown>);
-  },
-};
-
-export const deleteItemTool: Tool = {
-  name: 'delete_item',
-  description: 'Delete an item from a board',
-  inputSchema: {
-    type: 'object',
-    properties: {
-      itemId: {
-        type: 'string',
-        description: 'ID of the item to delete',
-      },
-    },
-    required: ['itemId'],
-  },
-  handler: async (client: MondayClient, args: Record<string, unknown>) => {
-    if (typeof args['itemId'] !== 'string') {
-      throw new Error('itemId must be a string');
-    }
-    return await client.deleteItem(args['itemId']);
-  },
-};
-
 // User Tools
 export const getUsersTool: Tool = {
   name: 'get_users',
@@ -276,15 +180,12 @@ export const getUpdatesTool: Tool = {
   },
 };
 
-// Export all tools
+// Export only query tools (read-only operations)
 export const mondayTools: Tool[] = [
   getAccountTool,
   getBoardsTool,
   getBoardTool,
   getBoardItemsTool,
-  createItemTool,
-  updateItemTool,
-  deleteItemTool,
   getUsersTool,
   getTeamsTool,
   searchItemsTool,

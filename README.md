@@ -4,7 +4,7 @@ A Model Context Protocol (MCP) server that provides tools for interacting with M
 
 ## Features
 
-### 🔧 Available Tools
+### 🔧 Available Tools (Read-Only)
 
 - **Account Management**
   - `get_account` - Get account information including plan details and users
@@ -13,11 +13,6 @@ A Model Context Protocol (MCP) server that provides tools for interacting with M
   - `get_boards` - List all boards with basic information
   - `get_board` - Get detailed information about a specific board
   - `get_board_items` - Get all items from a specific board
-
-- **Item Management**
-  - `create_item` - Create new items in board groups
-  - `update_item` - Update column values of existing items
-  - `delete_item` - Delete items from boards
 
 - **User & Team Management**
   - `get_users` - Get all users in the account
@@ -28,6 +23,8 @@ A Model Context Protocol (MCP) server that provides tools for interacting with M
 
 - **Activity Tracking**
   - `get_updates` - Get activity log/updates for items
+
+> **Note**: This server provides read-only access to Monday.com for security. No create, update, or delete operations are available.
 
 ## Quick Start
 
@@ -175,23 +172,6 @@ Then use Ctrl+Shift+P and select "MCP: Restart Server" to load the configuration
 }
 ```
 
-### Create a New Item
-
-```json
-{
-  "tool": "create_item",
-  "parameters": {
-    "boardId": "1234567890",
-    "groupId": "topics",
-    "itemName": "New Task",
-    "columnValues": {
-      "status": "Working on it",
-      "text": "This is a description"
-    }
-  }
-}
-```
-
 ### Search Items
 
 ```json
@@ -204,17 +184,25 @@ Then use Ctrl+Shift+P and select "MCP: Restart Server" to load the configuration
 }
 ```
 
-### Update an Item
+### Get Board Items
 
 ```json
 {
-  "tool": "update_item",
+  "tool": "get_board_items",
   "parameters": {
-    "itemId": "987654321",
-    "columnValues": {
-      "status": "Done",
-      "text": "Task completed successfully"
-    }
+    "boardId": "1234567890",
+    "limit": 20
+  }
+}
+```
+
+### Get Users
+
+```json
+{
+  "tool": "get_users",
+  "parameters": {
+    "limit": 10
   }
 }
 ```
